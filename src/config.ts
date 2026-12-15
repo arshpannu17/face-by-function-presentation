@@ -4,8 +4,8 @@ export const project = {
   members: ['Yash Kareer', 'Arsh Pannu'],
   course: 'AP Calculus AB/BC',
   url: 'https://face-by-function.vercel.app/',
-  photo: '/reference.webp',
-  screenshot: '/portrait.png',
+  photo: './reference.webp',
+  screenshot: './portrait.png',
 }
 export type Design = { hair: Hair, items: Accessory[], settings: Partial<Values> }
 export const hero: Design = {
