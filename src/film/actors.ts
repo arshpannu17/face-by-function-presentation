@@ -4,6 +4,7 @@ import {gallery,hero,project,type Design} from '../config'
 import {portrait} from '../model'
 import {filament,plate,rail,azure,amber} from './studio'
 import {mount} from './hardware'
+import {simulate,type Body,type Sim} from './physics'
 
 const ease=T.MathUtils.smoothstep
 const mix=T.MathUtils.lerp
@@ -167,34 +168,102 @@ export function collection(world:T.Scene){
     world.add(head)
     return {head,i}
   })
+  // Physics: the plates drop onto the stage, land on their bottom edge and
+  // rock to rest. Each falls in its own lane; the fan still sets x, z and yaw.
+  let sim:Sim|null=null,bodies:Body[]=[],before=0,last=0,clock=0
+  const ground=-5.8
+  function start(){
+    sim=simulate(30)
+    if(!sim)return
+    clock=0
+    const {R,world:w}=sim
+    w.createCollider(R.ColliderDesc.cuboid(120,.5,20).setTranslation(0,ground-.5,0).setFriction(.9))
+    bodies=copies.map(({i})=>{
+      const n=i-2
+      const body=w.createRigidBody(R.RigidBodyDesc.dynamic()
+        .setTranslation(n*24,.8+15+Math.abs(n)*4,0)
+        .enabledTranslations(false,true,false).enabledRotations(false,false,true)
+        .setAngvel({x:0,y:0,z:(n%2?.22:-.22)+.06*n}).setAngularDamping(.9))
+      w.createCollider(R.ColliderDesc.cuboid(5.9,6.6,.06).setRestitution(.2).setFriction(.9).setDensity(2),body)
+      return body
+    })
+  }
+  const spin=new T.Quaternion(),turn=new T.Euler()
   return (s:Pose,t:number)=>{
+    const dt=Math.min(.1,Math.max(0,t-last))
+    last=t
+    if(before===0&&s.fan>0)start()
+    if(s.fan===0&&sim){sim.dispose();sim=null}
+    before=s.fan
+    if(sim){sim.step(dt);clock+=dt}
     for(const {head,i} of copies){
       const n=i-2
       const a=ease(s.fan,.12*Math.abs(n),.75+.12*Math.abs(n))
-      head.visible=a>.001
+      head.visible=sim?s.fan>0:a>.001
       if(!head.visible)continue
+      if(sim){
+        const b=bodies[i],q=b.rotation()
+        turn.setFromQuaternion(spin.set(q.x,q.y,q.z,q.w))
+        head.position.set(n*12.98*Math.max(a,.35),b.translation().y,-Math.abs(n)*1.52)
+        // Once the rocking dies down, ease each plate level so the slide ends clean.
+        head.rotation.set(0,-n*.119+(1-a)*1.05,turn.z*(1-ease(clock,2.2,3.4)))
+        continue
+      }
       head.position.set(n*12.98*a,.8-(1-a)*19+.16*Math.cos(.84*t+n),-Math.abs(n)*1.52)
       head.rotation.y=-n*.119+(1-a)*1.05
     }
   }
 }
 
-// An exploded integral. Midpoint strips lift from the plane, then return
-// before the exact bounded area and its antiderivative take over.
+// An exploded integral. With physics, the midpoint strips drop into the eye,
+// bounce and settle between the lids: amber while moving, azure at rest.
+// Without it, they lift from the plane and return.
 export function strips(world:T.Scene){
   const pieces=Array.from({length:36},(_,i)=>{
-    const u=.8*((i+.5)/18-1)
+    const u=.8*((i+.5)/18-1), h=.64-u*u
     const material=new T.MeshStandardMaterial({color:azure,emissive:azure,emissiveIntensity:.49,transparent:true,depthWrite:false})
-    const strip=new T.Mesh(new T.BoxGeometry(1.6/36*.91,.64-u*u,.011),material)
+    const strip=new T.Mesh(new T.BoxGeometry(1.6/36*.91,h,.011),material)
     strip.position.set(1.55+u,1.2,0)
     world.add(strip)
-    return strip
+    return {strip,u,h}
   })
-  return (s:Pose)=>{
-    pieces.forEach((part,i)=>{
+  let sim:Sim|null=null,bodies:Body[]=[],before=0,last=0,clock=0
+  function start(){
+    sim=simulate(24)
+    if(!sim)return
+    const {R,world:w}=sim
+    clock=0
+    bodies=pieces.map(({u,h},i)=>{
+      const x=1.55+u
+      // Each strip lands on its own ledge at the lower lid, L(x) = 1.2 - h/2.
+      w.createCollider(R.ColliderDesc.cuboid(.8/36,.05,.05).setTranslation(x,1.2-h/2-.05,0))
+      const body=w.createRigidBody(R.RigidBodyDesc.dynamic()
+        .setTranslation(x,1.2+2.3+.045*i,0)
+        .enabledTranslations(false,true,false).enabledRotations(false,false,false).setCcdEnabled(true))
+      w.createCollider(R.ColliderDesc.cuboid(.8/36*.91,h/2,.0055).setRestitution(.38).setFriction(.2),body)
+      return body
+    })
+  }
+  return (s:Pose,t:number)=>{
+    const dt=Math.min(.1,Math.max(0,t-last))
+    last=t
+    if(before===0&&s.strip>0)start()
+    if(s.strip===0&&sim){sim.dispose();sim=null}
+    before=s.strip
+    if(sim){sim.step(dt);clock+=dt}
+    pieces.forEach(({strip:part},i)=>{
+      if(sim){
+        const y=bodies[i].translation().y,v=bodies[i].linvel().y
+        part.visible=s.strip>0
+        part.position.set(part.position.x,y,0)
+        part.material.opacity=.82*ease(clock,0,.3)
+        part.material.color.set(Math.abs(v)>.3||y>1.24?amber:azure)
+        part.material.emissive.copy(part.material.color)
+        return
+      }
       const a=ease(s.strip-i*.012,0,.44)
       part.visible=s.strip>0&&a>.001
-      part.position.z=.26*Math.sin(a*Math.PI)
+      part.position.set(part.position.x,1.2,.26*Math.sin(a*Math.PI))
       part.material.opacity=.82*a*ease(1-s.strip,0,.16)
       part.material.color.set(a<.55?amber:azure)
       part.material.emissive.copy(part.material.color)

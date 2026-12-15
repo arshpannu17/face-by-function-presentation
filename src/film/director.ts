@@ -91,7 +91,7 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
     model.update(revealing?s:inactive,t)
     reference(s)
     gallery(s,t)
-    integral(s)
+    integral(s,t)
     probe(s)
     stage.style.setProperty('--words',String(s.copy))
     stage.style.setProperty('--plot',String(s.graph))
