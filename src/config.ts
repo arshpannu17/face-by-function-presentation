@@ -31,7 +31,7 @@ export const script = [
   ['photo',2,1,6], ['layers',2,1,11], ['compare',2,1,9], ['website',2,1,4],
   ['mouth',3,3,30], ['target',3,3,25], ['lid',3,3,35],
   ['bounds',4,3,15], ['gap',4,3,20], ['area',4,3,30], ['scale',4,3,25],
-  ['findings',5,2,20], ['significance',5,1,12], ['limitations',5,1,13],
+  ['findings',5,2,20], ['significance',5,1,12], ['limitations',5,1,13], ['exit',5,1,10],
 ] as const
 export type Scene = typeof script[number][0]
 export const frames = script.flatMap(([scene,section,steps]) =>

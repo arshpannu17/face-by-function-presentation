@@ -85,6 +85,7 @@ function Flat({frame}:{frame:Frame}){
   </div>
   if(scene==='limitations')return <div className="lineup">{gallery.map((design,i)=>
     <Face key={i} design={design} grid={false}/>)}</div>
+  if(scene==='exit')return <div className="flatSeal" aria-hidden="true"><i/></div>
   if(scene==='layers')return <div className="separate">
     {['Face','Hair','Eyes','Mouth','Accessories'].map(group=><Face key={group} design={referenceDesign} grid={false} highlight={group}/>)}
   </div>
@@ -120,6 +121,13 @@ function Words({frame}:{frame:Frame}){
       <p>We kept to the functions of this course: polynomials, sines, exponentials and logarithms. Realistic faces need math beyond its scope.</p>
       <Beyond/>
     </div>
+    case 'exit':return <div className="result finale">
+      <div className="eyebrow">End of proof</div>
+      <strong>Q.E.D.</strong>
+      <h2>Questions?</h2>
+      <p><em>Quod erat demonstrandum</em>, “which was to be shown.” Every curve on this face came from an equation, and calculus measured each one.</p>
+      <div className="authors">{project.members.join('   &   ')}</div>
+    </div>
   }
 }
 
@@ -128,7 +136,7 @@ export function Scene({frame,flat=false,print=false}:{frame:Frame,flat?:boolean,
   switch(scene){
     case 'motivation':return <div className="words"><Motivation flat={flat}/></div>
     case 'title':case 'photo':case 'layers':case 'compare':case 'website':
-    case 'findings':case 'significance':case 'limitations':
+    case 'findings':case 'significance':case 'limitations':case 'exit':
       return <>
         {flat&&<Flat frame={frame}/>}
         <div className="words" key={scene}><Words frame={frame}/></div>

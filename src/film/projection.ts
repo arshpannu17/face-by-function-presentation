@@ -36,6 +36,14 @@ export function projection(canvas:HTMLCanvasElement){
         const {geometry:g,material:m}=o
         const meta=g.userData
         matrix.multiplyMatrices(view,o.matrixWorld)
+        if(meta.outline){
+          const [w,h]=meta.outline
+          rect(w,h)
+          ctx.fillStyle='#050506';ctx.fill()
+          ctx.lineWidth=2.4;ctx.strokeStyle='#4d94ff';ctx.stroke()
+          ctx.globalAlpha=1
+          return
+        }
         if(meta.points){
           const count=Math.min(meta.points.length,1+g.drawRange.count/48)
           if(count<=1)return

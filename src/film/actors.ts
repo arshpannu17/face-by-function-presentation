@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {gsap} from 'gsap'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {gallery,hero,project,type Design} from '../config'
 import {portrait} from '../model'
@@ -73,7 +74,9 @@ export function instrument(world:T.Scene,design:Design=hero){
       tube.visible=ink>.002
       if(!tube.visible)continue
       if(design===hero && (id==='mouth'||id.startsWith('lid')||id.startsWith('pupil'))){
-        const settings=s.adjust>.5?{mouthWidth:3.4,smile:.51,size:1+.01*Math.round(25*s.enlarge)}:hero.settings
+        // The exit's last smile climbs to the slider's limit in eight samples.
+        const settings=s.adjust>.5?{mouthWidth:3.4,smile:.51,size:1+.01*Math.round(25*s.enlarge)}
+          :s.grin>0?{...hero.settings,smile:.45+.2*Math.round(8*s.grin)/8}:hero.settings
         replace(tube,{...hero,settings})
       }
       const z=gap(level)+.095
@@ -201,15 +204,17 @@ export function collection(world:T.Scene){
       const a=ease(s.fan,.12*Math.abs(n),.75+.12*Math.abs(n))
       head.visible=sim?s.fan>0:a>.001
       if(!head.visible)continue
+      // On the exit the row drops out of frame before the portrait returns.
+      const away=-26*ease(s.leave,0,1)*(1+.15*Math.abs(n))
       if(sim){
         const b=bodies[i],q=b.rotation()
         turn.setFromQuaternion(spin.set(q.x,q.y,q.z,q.w))
-        head.position.set(n*12.98*Math.max(a,.35),b.translation().y,-Math.abs(n)*1.52)
+        head.position.set(n*12.98*Math.max(a,.35),b.translation().y+away,-Math.abs(n)*1.52)
         // Once the rocking dies down, ease each plate level so the slide ends clean.
         head.rotation.set(0,-n*.119+(1-a)*1.05,turn.z*(1-ease(clock,2.2,3.4)))
         continue
       }
-      head.position.set(n*12.98*a,.8-(1-a)*19+.16*Math.cos(.84*t+n),-Math.abs(n)*1.52)
+      head.position.set(n*12.98*a,.8-(1-a)*19+.16*Math.cos(.84*t+n)+away,-Math.abs(n)*1.52)
       head.rotation.y=-n*.119+(1-a)*1.05
     }
   }
@@ -271,9 +276,113 @@ export function strips(world:T.Scene){
   }
 }
 
+// The exit. A plinth rises, and the end-of-proof mark (a Blender-modeled
+// obsidian block) drops onto it under Rapier physics. On impact its light
+// guide and the engraving flare and a shockwave runs across the floor.
+// Without physics, the block falls on a bounce curve instead.
+export function finale(world:T.Scene){
+  const S=4.4,rest=S/2
+  const group=new T.Group()
+  group.position.set(0,-2.5,0)
+  world.add(group)
+  const guides:T.MeshStandardMaterial[]=[]
+  const glowing=()=>new T.MeshStandardMaterial({color:'#000',emissive:azure,emissiveIntensity:1.6})
+  // Seal stand-in: obsidian block with a glowing inset border.
+  const seal=new T.Group()
+  const block=new T.Mesh(new RoundedBoxGeometry(S,S,1.5,5,.09),
+    new T.MeshPhysicalMaterial({color:'#050506',roughness:.07,clearcoat:1,clearcoatRoughness:.02}))
+  block.geometry.userData.outline=[S,S]
+  const border=new T.Group()
+  const a=S-.52,b=S-.64,w=(a-b)/2,m=(a+b)/4
+  for(const [sx,sy,x,y] of [[a,w,0,m],[a,w,0,-m],[w,b,m,0],[w,b,-m,0]]){
+    const bar=new T.Mesh(new T.BoxGeometry(sx,sy,.05),glowing())
+    bar.position.set(x,y,.74)
+    border.add(bar)
+  }
+  seal.add(block,border)
+  mount(seal,'Seal',[block,border])
+  group.add(seal)
+  // Plinth stand-in: brushed graphite slab, origin at the top face.
+  const plinth=new T.Group()
+  const slab=new T.Mesh(new RoundedBoxGeometry(9,1.1,3.6,4,.06),
+    new T.MeshStandardMaterial({color:'#1b1c20',roughness:.38,metalness:1}))
+  slab.position.y=-.55
+  slab.geometry.userData.outline=[9,1.1]
+  plinth.add(slab)
+  mount(plinth,'Plinth',[slab])
+  group.add(plinth)
+  // Shockwave: two rings on the floor under the plinth.
+  const waves=[0,1].map(()=>{
+    const ring=new T.Mesh(new T.RingGeometry(.94,1,128),new T.MeshBasicMaterial({color:azure,transparent:true,
+      blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}))
+    ring.rotation.x=-Math.PI/2
+    ring.position.y=-1.3
+    group.add(ring)
+    return ring
+  })
+  const bounce=gsap.parseEase('bounce.out')
+  let sim:Sim|null=null,body:Body|null=null,before=0,last=0,clock=0,impact=-1,falling=false
+  function start(){
+    clock=0;impact=-1;falling=false
+    sim=simulate(32)
+    if(!sim)return
+    const {R,world:w}=sim
+    w.createCollider(R.ColliderDesc.cuboid(4.5,.55,1.8).setTranslation(0,-.55,0).setFriction(.9))
+    body=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(0,rest+15,0)
+      .enabledTranslations(false,true,false).enabledRotations(false,false,true)
+      .setAngvel({x:0,y:0,z:.32}).setAngularDamping(.5).setCcdEnabled(true))
+    w.createCollider(R.ColliderDesc.cuboid(S/2,S/2,.75).setRestitution(.3).setFriction(.9).setDensity(2.5),body)
+  }
+  const spin=new T.Quaternion(),turn=new T.Euler()
+  return (s:Pose,t:number)=>{
+    const dt=Math.min(.1,Math.max(0,t-last))
+    last=t
+    if(before===0&&s.seal>0)start()
+    if(s.seal===0){sim?.dispose();sim=null;body=null;impact=-1}
+    before=s.seal
+    group.visible=s.exit>.001
+    if(!group.visible)return
+    clock+=dt
+    plinth.position.y=-9*(1-ease(s.exit,0,1))
+    seal.visible=s.seal>0
+    if(sim&&body){
+      sim.step(dt)
+      const v=body.linvel().y,y=body.translation().y,q=body.rotation()
+      if(v<-2)falling=true
+      if(falling&&impact<0&&v>-.5&&y<rest+.6)impact=clock
+      turn.setFromQuaternion(spin.set(q.x,q.y,q.z,q.w))
+      seal.position.y=y
+      seal.rotation.z=turn.z*(1-ease(clock,2.4,3.6))
+    }else if(s.seal>0){
+      if(impact<0&&s.seal>=1/2.75)impact=clock
+      seal.position.y=rest+15*(1-bounce(s.seal))
+      seal.rotation.z=0
+    }
+    // Dim until it lands, flare on impact, then settle to the film's glow.
+    const since=impact<0?-1:clock-impact
+    const power=since<0?.18:1.6+3.2*Math.exp(-since*3.2)
+    guides.length=0
+    group.traverse(o=>{
+      if(!(o instanceof T.Mesh))return
+      const mat=o.material as T.MeshStandardMaterial
+      if(mat.emissive&&mat.emissive.getHex()!==0)guides.push(mat)
+      // Dark glass reads as black only with a faint reflection of the room.
+      else if(mat.envMap&&mat.metalness<.5)mat.envMapIntensity=.16
+    })
+    for(const g of guides)g.emissiveIntensity=power
+    waves.forEach((ring,i)=>{
+      const k=since<0?0:(since-.18*i)/1.5
+      ring.visible=k>0&&k<1
+      ring.scale.setScalar(4.6+22*ease(k,0,1))
+      ;(ring.material as T.MeshBasicMaterial).opacity=.9*(1-k)*(1-k)
+    })
+  }
+}
+
 export const origin={
   x:0,y:0,pan:0,tilt:0,distance:25,yaw:0,pitch:0,roll:0,open:0,
   focus:0,smile:0,eye:0,draw:1,hide:0,ref:0,pair:0,scan:0,
   drift:1,trace:0,fan:0,strip:0,adjust:0,enlarge:0,graph:0,copy:0,
+  grin:0,exit:0,seal:0,leave:0,
 }
 export type Pose=typeof origin

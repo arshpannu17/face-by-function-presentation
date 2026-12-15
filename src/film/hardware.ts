@@ -2,14 +2,18 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-// Studio hardware modeled in Blender (blender/studio.py → blender/out/studio.glb → public/models/studio.json):
-// the instrument base, the steel standoffs and the photo frame. The film starts
-// with simple stand-in shapes and swaps these in once the file has loaded, so a
-// slow or failed load never blocks the presentation.
-export type Part = 'Base' | 'Standoff' | 'Frame'
-type Parts = Record<Part, T.Object3D>
+// Hardware modeled in Blender, exported to blender/out/*.glb and embedded as
+// public/models/*.json by blender/embed.mjs:
+//   studio.json (blender/studio.py)  the instrument base, steel standoffs, photo frame
+//   finale.json (blender/finale.py)  the end-of-proof seal and its plinth
+// The film starts with simple stand-in shapes and swaps these in once the file
+// has loaded, so a slow or failed load never blocks the presentation.
+const files = {studio: ['Base', 'Standoff', 'Frame'], finale: ['Seal', 'Plinth']} as const
+type File = keyof typeof files
+export type Part = typeof files[File][number]
+type Parts = Partial<Record<Part, T.Object3D>>
 
-let request: Promise<Parts | null> | null = null
+const requests: Partial<Record<File, Promise<Parts | null>>> = {}
 let reflections: T.Texture | null = null
 
 // Metal needs something to reflect. A soft studio room, applied only to the
@@ -21,10 +25,10 @@ export function studioReflections(renderer: T.WebGLRenderer) {
   pmrem.dispose()
 }
 
-function load(): Promise<Parts | null> {
-  request ??= new GLTFLoader().loadAsync('./models/studio.json').then(gltf => {
-    const parts = {} as Parts
-    for (const name of ['Base', 'Standoff', 'Frame'] as Part[]) {
+function load(file: File): Promise<Parts | null> {
+  return requests[file] ??= new GLTFLoader().loadAsync(`./models/${file}.json`).then(gltf => {
+    const parts: Parts = {}
+    for (const name of files[file]) {
       const node = gltf.scene.getObjectByName(name)
       if (!node) return null
       node.position.set(0, 0, 0)
@@ -39,14 +43,17 @@ function load(): Promise<Parts | null> {
     }
     return parts
   }).catch(() => null)
-  return request
 }
 
 // Replace a group's stand-in meshes with a Blender part when it arrives.
 export function mount(group: T.Object3D, part: Part, standIns: T.Object3D[], place?: (o: T.Object3D) => void) {
-  void load().then(parts => {
-    if (!parts) return
-    const model = parts[part].clone()
+  // Without WebGL the flat projection draws the stand-ins, so keep them.
+  if (!reflections) return
+  const file = (Object.keys(files) as File[]).find(f => (files[f] as readonly string[]).includes(part))!
+  void load(file).then(parts => {
+    const source = parts?.[part]
+    if (!source) return
+    const model = source.clone()
     model.traverse(o => {
       if (o instanceof T.Mesh && reflections) {
         o.material = (o.material as T.MeshStandardMaterial).clone()

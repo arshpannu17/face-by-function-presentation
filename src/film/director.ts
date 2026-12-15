@@ -5,7 +5,7 @@ import {probes} from './tracing'
 import {backdrop} from './studio'
 import {studioReflections} from './hardware'
 import {lens} from './lens'
-import {collection, instrument, origin, references, strips, type Pose} from './actors'
+import {collection, finale, instrument, origin, references, strips, type Pose} from './actors'
 import {referenceDesign,type Frame} from '../config'
 
 const focal=1480
@@ -33,6 +33,7 @@ function shot(f:Frame):Pose {
     case 'findings':return {...base,pan:335,distance:26,yaw:step?-.24:.23,pitch:.115,adjust:1,enlarge:step}
     case 'significance':return {...base,pan:358,distance:35,yaw:.72,pitch:.20,open:.77,adjust:1,enlarge:1}
     case 'limitations':return {...base,hide:1,distance:68,fan:1,tilt:-152,pitch:.09}
+    case 'exit':return {...base,hide:1,open:1,grin:1,exit:1,seal:1,y:-.2,distance:19.5,yaw:-.34,pitch:.07,pan:330,tilt:-20}
     default:return analysis(mouth(f))
   }
 }
@@ -47,7 +48,7 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
   const post=renderer instanceof T.WebGLRenderer?lens(renderer,scene,camera):null
   const {moving,sky,ground}=backdrop(scene)
   const hero=instrument(scene), model=instrument(scene,referenceDesign), reference=references(scene,fallback)
-  const gallery=collection(scene), integral=strips(scene), probe=probes(scene)
+  const gallery=collection(scene), integral=strips(scene), probe=probes(scene), closing=finale(scene)
   const s={...origin}
   let resolution=1
   // ?full keeps every effect on whatever the frame rate (recording, review).
@@ -92,6 +93,7 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
     reference(s)
     gallery(s,t)
     integral(s,t)
+    closing(s,t)
     probe(s)
     stage.style.setProperty('--words',String(s.copy))
     stage.style.setProperty('--plot',String(s.graph))
@@ -170,6 +172,21 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
       fly(cameraPose,1.83,span)
       fly({copy:1},.83,span+.91)
       fly({graph:1},.39,span+1.77)
+    }else if(f.scene==='exit'){
+      // The portrait returns and smiles, comes apart into its layers, and the
+      // proof's last mark drops onto a rising plinth.
+      fly({leave:1},1.05,0,'power2.in')
+      fly({fan:0,leave:0},.01,1.1)
+      const {fan:_fan,leave:_leave,...home}=origin
+      fly({...home,hide:0,distance:31,yaw:.3,pitch:.08,tilt:-40},1.6,.2)
+      fly({grin:1},1.1,1.55)
+      fly({open:1,yaw:-.95,pitch:.24,distance:46},1.8,2.75)
+      fly({hide:1},.8,3.75)
+      fly({exit:1},1.3,3.55,'power3.out')
+      fly({seal:1},1.55,4.35,'none')
+      const {hide:_h,open:_o,grin:_g,exit:_e,seal:_s,fan:_f,leave:_l,...camera}=cameraPose
+      fly(camera,2.8,4.05)
+      fly({copy:1},.9,5.9)
     }else if(f.scene==='limitations'){
       fly({...origin,hide:1,yaw:-.19,distance:46},1.26,0)
       fly(cameraPose,2.35,1.26)

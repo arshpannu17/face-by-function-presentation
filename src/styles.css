@@ -163,3 +163,13 @@ aside p+p{margin-top:4px}
 .eq.writing svg.mjx{filter:drop-shadow(0 0 .16em color-mix(in srgb,currentColor 80%,transparent))}
 .calculation .build{transform:none;transition:opacity .3s}
 .manim-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}
+
+/* Exit: Q.E.D. on the left, the end-of-proof monument on the right. */
+.finale strong{margin:22px 0 10px;letter-spacing:-.02em}
+.finale h2{font-size:58px}
+.finale p{color:#a3a6ad}
+.finale p em{font-style:italic;color:#e9eaee}
+.finale .authors{margin-top:46px;color:#80838b}
+.flatSeal{position:absolute;right:250px;top:50%;transform:translateY(-58%);width:380px;height:380px;
+  background:#050506;border-radius:10px;box-shadow:0 0 0 1px #1d1e22,0 40px 120px #0066d933}
+.flatSeal i{position:absolute;inset:26px;border:6px solid #0a72ff;border-radius:2px;box-shadow:0 0 28px #0a72ffaa,inset 0 0 28px #0a72ff55}

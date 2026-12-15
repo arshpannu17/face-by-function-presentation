@@ -13,13 +13,13 @@ const slope=(f:(x:number)=>number,x:number,d=1)=>
 test('The presentation leaves 90 seconds for the separate website demo',()=>{
   assert.deepEqual(sections,['Opening','Problem and motivation','Reference','Derivatives','Area and limits','Findings'])
   const order=['title','motivation','photo','layers','compare','website','mouth','target','lid',
-    'bounds','gap','area','scale','findings','significance','limitations']
+    'bounds','gap','area','scale','findings','significance','limitations','exit']
   assert.deepEqual(script.map(([scene])=>scene),order)
   const seconds=script.reduce((total,[,,,duration])=>total+duration,0)
-  assert.equal(seconds,310)
-  assert.equal(frames.length,31)
+  assert.equal(seconds,320)
+  assert.equal(frames.length,32)
   assert.deepEqual(sections.map((_,i)=>script.filter(s=>s[1]===i).reduce((t,s)=>t+s[3],0)),
-    [10,45,30,90,90,45])
+    [10,45,30,90,90,55])
   for(const scene of ['mouth','target','lid','bounds','gap','area','scale']){
     assert.deepEqual(frames.filter(f=>f.scene===scene).map(f=>f.step),[0,1,2])
   }
