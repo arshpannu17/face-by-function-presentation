@@ -166,7 +166,8 @@ aside p+p{margin-top:4px}
 
 /* Exit: Q.E.D. on the left, the end-of-proof monument on the right. */
 .finale strong{margin:22px 0 10px;letter-spacing:-.02em}
-.finale h2{font-size:58px}
+.finale{width:780px}
+.finale h2{font-size:92px;letter-spacing:-.045em;line-height:1.05;white-space:nowrap}
 .finale p{color:#a3a6ad}
 .finale p em{font-style:italic;color:#e9eaee}
 .finale .authors{margin-top:46px;color:#80838b}

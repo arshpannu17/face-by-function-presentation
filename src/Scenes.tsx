@@ -122,10 +122,7 @@ function Words({frame}:{frame:Frame}){
       <Beyond/>
     </div>
     case 'exit':return <div className="result finale">
-      <div className="eyebrow">End of proof</div>
-      <strong>Q.E.D.</strong>
       <h2>Any questions?</h2>
-      <div className="authors">{project.members.join('   &   ')}</div>
     </div>
   }
 }

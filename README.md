@@ -44,7 +44,7 @@ Move the pointer near the bottom of the frame to reveal controls. Press **F** th
 | 28–29 | Findings | 0:20 |
 | 30 | Significance | 0:12 |
 | 31 | Limitations | 0:13 |
-| 32 | Exit: Q.E.D. and any questions | 0:10 |
+| 32 | Exit: any questions | 0:10 |
 
 The final five cues total 55 seconds. The times are rehearsal targets, with manual advancement throughout.
 
