@@ -5,6 +5,10 @@ import {Calculus} from './Calculus'
 import {portrait,still} from './model'
 import {useLayoutEffect,useState} from 'react'
 import {gsap} from 'gsap'
+import {useRef} from 'react'
+import {Eq} from './Math'
+import {useTexReady} from './manim/tex'
+import {glyphs,hide,write} from './manim/animate'
 
 // Manim's ValueTracker: a result counts up from zero instead of appearing.
 function Count({to,digits,prefix='',suffix=''}:{to:number,digits:number,prefix?:string,suffix?:string}){
@@ -17,6 +21,35 @@ function Count({to,digits,prefix='',suffix=''}:{to:number,digits:number,prefix?:
     return ()=>{tween.kill()}
   },[to,fixed])
   return <>{prefix}{value.toFixed(digits)}{suffix}</>
+}
+
+// Math beyond this course that would make the faces more lifelike. Each
+// equation writes itself on, one after another.
+const beyond=[
+  {name:'Fourier series',use:'Trace any closed outline: jaw, ears, hairline',
+    expr:String.raw`x(t)=\sum_{n=1}^{N}\big(a_n\cos nt+b_n\sin nt\big)`},
+  {name:'Cubic Bézier splines',use:'Join many landmark points smoothly',
+    expr:String.raw`B(t)=(1-t)^3P_0+3t(1-t)^2P_1+3t^2(1-t)P_2+t^3P_3`},
+  {name:'Surfaces z = f(x, y)',use:'Give cheeks and the nose real depth',
+    expr:String.raw`z=h\exp\!\left(-\frac{(x-a)^2+(y-b)^2}{2\sigma^2}\right)`},
+]
+function Beyond(){
+  const ready=useTexReady()
+  const root=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    const el=root.current
+    if(!el||!ready||still()||document.documentElement.classList.contains('printing'))return
+    const lines=Array.from(el.querySelectorAll('.eq')).map(glyphs)
+    lines.forEach(hide)
+    const tl=gsap.timeline({delay:.5})
+    lines.forEach((line,i)=>tl.add(write(line),i*.55))
+    return ()=>{tl.kill();lines.flat().forEach(g=>g.removeAttribute('style'))}
+  },[ready])
+  return <div className="beyond" ref={root}>{beyond.map(b=><div key={b.name}>
+    <span>{b.name}</span>
+    <Eq expr={b.expr} tone="small"/>
+    <p>{b.use}</p>
+  </div>)}</div>
 }
 
 // A family of sine curves draws across the foot of the opening title.
@@ -83,8 +116,9 @@ function Words({frame}:{frame:Frame}){
     </div>
     case 'limitations':return <div className="closing">
       <div className="eyebrow">Limitations</div>
-      <h2>Many portraits, one simplified model</h2>
-      <p>We fit each portrait by hand. A small set of mostly symmetric curves misses subtle differences between the two sides of a real face.</p>
+      <h2>Recognizable, not realistic</h2>
+      <p>We kept to the functions of this course: polynomials, sines, exponentials and logarithms. Realistic faces need math beyond its scope.</p>
+      <Beyond/>
     </div>
   }
 }

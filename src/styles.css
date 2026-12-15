@@ -63,6 +63,14 @@ button:hover{color:var(--azure)}
 .closing{position:absolute;top:514px;width:100%;text-align:center}
 .closing h2{margin:25px 0;font-size:64px}
 .closing p{margin:0 auto;max-width:1140px;text-wrap:balance;font-size:30px}
+.closing:has(.beyond){top:452px}
+.closing:has(.beyond) h2{margin:18px 0}
+.beyond{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin:34px auto 0;width:1520px}
+.beyond>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px 18px;border-top:1px solid #2a2b30}
+.beyond span{font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#4d9fff}
+.beyond .eq.small{font-size:24px}
+.beyond .eq svg.mjx{margin:0 auto}
+.beyond p{margin-top:auto;font-size:19px;color:#a3a6ad;max-width:none}
 @keyframes lift{from{opacity:0;transform:translateY(20px)}}
 @keyframes result{from{opacity:0;transform:translateY(-41%)}}
 .result:not(.meaning){animation-name:result}
