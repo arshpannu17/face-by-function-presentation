@@ -148,3 +148,10 @@ aside p+p{margin-top:4px}
 .motivation p+p{margin-top:22px}
 .motivation svg{position:absolute;bottom:0;right:0;width:640px}
 .motivation text{font-size:32px;font-variant-numeric:tabular-nums}
+/* Manim-style equations (src/manim). Glyphs are traced, so the line stays put
+   while it writes; a soft glow follows the pen and fades when it finishes. */
+.eq svg.mjx{display:block;overflow:visible;padding:.12em 0}
+.eq svg.mjx{transition:filter .9s}
+.eq.writing svg.mjx{filter:drop-shadow(0 0 .16em color-mix(in srgb,currentColor 80%,transparent))}
+.calculation .build{transform:none;transition:opacity .3s}
+.manim-layer{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:visible}

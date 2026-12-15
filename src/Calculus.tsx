@@ -1,7 +1,12 @@
+import {useLayoutEffect, useRef} from 'react'
+import type {gsap} from 'gsap'
 import {tex} from '../editor/math/curves'
 import type {Scene} from './config'
 import {Graph} from './Graph'
 import {Eq} from './Math'
+import {still} from './model'
+import {playStage} from './manim/animate'
+import {useTexReady} from './manim/tex'
 
 type Work = [expression:string, tone?:string]
 type Investigation = {
@@ -121,8 +126,31 @@ export type Lesson = keyof typeof lessons
 export function Calculus({scene,step,print}:{scene:Lesson,step:number,print:boolean}){
   const {title,setup,stages,captions}:Investigation=lessons[scene]
   const kind=['mouth','target','lid'].includes(scene)?'Derivatives':scene==='bounds'?'One-sided limits':'Definite integrals'
+  const words=useRef<HTMLDivElement>(null)
+  const shown=useRef({scene:'',step:-1})
+  const running=useRef<gsap.core.Timeline|null>(null)
+  const texReady=useTexReady()
+  // Each new step writes in, Manim style. Stepping back, reprinting or a late
+  // engine load shows the finished equations without replaying them.
+  useLayoutEffect(()=>{
+    const before=shown.current
+    shown.current={scene,step}
+    if(!texReady||print||still()||!words.current)return
+    if(before.scene===scene&&step<=before.step)return
+    running.current?.progress(1).kill()
+    const stages=Array.from(words.current.querySelectorAll<HTMLElement>('.build'))
+    const from=before.scene===scene?before.step+1:0
+    let tl:gsap.core.Timeline|null=null
+    for(let i=from;i<=step;i++){
+      const next=playStage(stages[i],i>0?stages[i-1]:null,words.current)
+      if(tl)tl.add(next,'-=.2')
+      else tl=next
+    }
+    running.current=tl
+  },[scene,step,texReady,print])
+  useLayoutEffect(()=>()=>{running.current?.progress(1).kill()},[])
   return <div className={'calculus '+scene}>
-    <div className="words calculation" key={scene}>
+    <div className="words calculation" key={scene} ref={words}>
       <div className="eyebrow">{kind}</div>
       <h2>{title}</h2>
       <div className="setup">{setup}</div>

@@ -2,7 +2,22 @@ import {Motivation} from './Motivation'
 import {Face} from './Art'
 import {project,hero,gallery,referenceDesign,type Frame} from './config'
 import {Calculus} from './Calculus'
-import {portrait} from './model'
+import {portrait,still} from './model'
+import {useLayoutEffect,useState} from 'react'
+import {gsap} from 'gsap'
+
+// Manim's ValueTracker: a result counts up from zero instead of appearing.
+function Count({to,digits,prefix='',suffix=''}:{to:number,digits:number,prefix?:string,suffix?:string}){
+  const fixed=still()||document.documentElement.classList.contains('printing')
+  const [value,setValue]=useState(fixed?to:0)
+  useLayoutEffect(()=>{
+    if(fixed)return
+    const state={x:0}
+    const tween=gsap.to(state,{x:to,duration:1.7,delay:.3,ease:'power3.out',onUpdate:()=>setValue(state.x)})
+    return ()=>{tween.kill()}
+  },[to,fixed])
+  return <>{prefix}{value.toFixed(digits)}{suffix}</>
+}
 
 // A family of sine curves draws across the foot of the opening title.
 const waves=Array.from({length:19},(_,i)=>Array.from({length:241},(_,j)=>{
@@ -56,7 +71,7 @@ function Words({frame}:{frame:Frame}){
     </div>
     case 'findings':return <div key={step} className="result">
       <div className="eyebrow">Findings</div>
-      <strong className={step?'blue':'gold'}>{step?'+56.25%':'0.60'}</strong>
+      <strong className={step?'blue':'gold'}>{step?<Count to={56.25} digits={2} prefix="+" suffix="%"/>:<Count to={.6} digits={2}/>}</strong>
       <h2>{step?'More eye area':'Same corner slope'}</h2>
       <p>{step?'Limits confirm that the lids meet. Integration shows how much extra area a 25% increase in both dimensions creates.':'The derivative gave us a precise setting. Raising Smile from 0.45 to 0.51 kept the corner slope fixed as we widened the mouth from 3.00 to 3.40.'}</p>
     </div>
