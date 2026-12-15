@@ -3,6 +3,8 @@ import {gsap} from 'gsap'
 import {projection} from './projection'
 import {probes} from './tracing'
 import {backdrop} from './studio'
+import {studioReflections} from './hardware'
+import {lens} from './lens'
 import {collection, instrument, origin, references, strips, type Pose} from './actors'
 import {referenceDesign,type Frame} from '../config'
 
@@ -41,14 +43,20 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
   stage.dataset.renderer=gl?'webgl':'projection'
   const camera=new T.PerspectiveCamera(field,16/9,.05,230)
   const scene=new T.Scene()
+  if(renderer instanceof T.WebGLRenderer)studioReflections(renderer)
+  const post=renderer instanceof T.WebGLRenderer?lens(renderer,scene,camera):null
   const {moving,sky,ground}=backdrop(scene)
   const hero=instrument(scene), model=instrument(scene,referenceDesign), reference=references(scene,fallback)
   const gallery=collection(scene), integral=strips(scene), probe=probes(scene)
   const s={...origin}
   let resolution=1
+  // ?full keeps every effect on whatever the frame rate (recording, review).
+  const pinned=new URLSearchParams(location.search).has('full')
   function size(){
     const w=Math.min(2200,stage.getBoundingClientRect().width*devicePixelRatio)
-    renderer.setSize(Math.max(640,w*resolution),Math.max(360,w*.5625*resolution),false)
+    const width=Math.max(640,w*resolution),height=Math.max(360,w*.5625*resolution)
+    renderer.setSize(width,height,false)
+    post?.setSize(width,height)
   }
   size()
   window.addEventListener('resize',size)
@@ -59,8 +67,9 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
     if(disposed)return
     hz++
     span+=Math.min(ms,300)
-    if(span>=1300){
-      if(hz<36 && resolution>.6){resolution-=.18;size()}
+    if(span>=1300&&!pinned){
+      // Under 36 fps, drop lens effects first, then resolution.
+      if(hz<36 && !post?.lower() && resolution>.6){resolution-=.18;size()}
       slow=hz<12?slow+1:0
       hz=span=0
       if(slow>=3){fallback();return}
@@ -92,7 +101,10 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
     const lettering=last?.scene==='title'||last?.scene==='motivation'||last?.scene==='website'
     canvas.style.opacity=String(lettering?0:1-s.graph)
     canvas.style.visibility=lettering||s.graph===1?'hidden':'visible'
-    if(s.graph<1&&!lettering)renderer.render(scene,camera)
+    if(s.graph<1&&!lettering){
+      if(post)post.render()
+      else renderer.render(scene,camera)
+    }
     else if(tl.progress()===1)gsap.ticker.remove(render)
   }
   // Every cue is interruptible. Start from the current pose, schedule only
@@ -183,6 +195,7 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
       m.uniforms?.photo?.value.dispose()
       m.dispose()
     })
+    post?.dispose()
     renderer.dispose()
   }
   return {go,dispose}

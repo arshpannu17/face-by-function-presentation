@@ -2,6 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {sample, type Curve} from '../../editor/math/curves'
 import {color} from '../model'
+import {mount} from './hardware'
 
 export const azure = '#0066d9'
 export const amber = '#ffb35b'
@@ -74,6 +75,10 @@ function glass(){
         vec3 c=mix(vec3(.011,.012,.014),vec3(.45,.68,1.),light);
         c=mix(c,vec3(.46,.69,1.),fres);
         gl_FragColor=vec4(c,strength*(.17+.13*light+.49*fres));
+        // Colors here are authored as display values. Decode, then let three
+        // encode for the target, so direct and post-processed renders match.
+        gl_FragColor.rgb=sRGBTransferEOTF(vec4(gl_FragColor.rgb,1.)).rgb;
+        #include <colorspace_fragment>
       }`
   })
   return mat
@@ -127,6 +132,10 @@ export function backdrop(scene:T.Scene){
         float h=exp(-abs(v.y+.16)*6.);
         float c=exp(-pow(abs(v.x-.13)*2.8,2.));
         gl_FragColor=vec4(vec3(.017,.018,.02)*(h*.6+c*.74)+vec3(.019,.02,.022)*h*c,1.);
+        // Colors here are authored as display values. Decode, then let three
+        // encode for the target, so direct and post-processed renders match.
+        gl_FragColor.rgb=sRGBTransferEOTF(vec4(gl_FragColor.rgb,1.)).rgb;
+        #include <colorspace_fragment>
       }`
   }))
   scene.add(sky)
@@ -148,6 +157,10 @@ export function backdrop(scene:T.Scene){
         a+=light*(.63+.37*grit)*vec3(.076,.079,.086)*grid;
         a+=light*(grit-.5)*.025;
         gl_FragColor=vec4(a*lit,1.-smoothstep(8.,38.,length(p)));
+        // Colors here are authored as display values. Decode, then let three
+        // encode for the target, so direct and post-processed renders match.
+        gl_FragColor.rgb=sRGBTransferEOTF(vec4(gl_FragColor.rgb,1.)).rgb;
+        #include <colorspace_fragment>
       }`
   }))
   floor.rotation.x=-Math.PI/2
@@ -174,5 +187,6 @@ export function rail(w:number){
   const slot=new T.Mesh(new T.BoxGeometry(w-.85,.028,.04),new T.MeshBasicMaterial({color:azure}))
   slot.position.set(0,.13,1.08)
   rig.add(slot)
+  mount(rig,'Base',[...rig.children],m=>m.scale.x=w/11.85)
   return rig
 }

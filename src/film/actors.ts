@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {gallery,hero,project,type Design} from '../config'
 import {portrait} from '../model'
 import {filament,plate,rail,azure,amber} from './studio'
+import {mount} from './hardware'
 
 const ease=T.MathUtils.smoothstep
 const mix=T.MathUtils.lerp
@@ -35,6 +36,7 @@ export function instrument(world:T.Scene,design:Design=hero){
     const cap=new T.Mesh(new T.TorusGeometry(.086,.012,6,24),new T.MeshBasicMaterial({color:azure}))
     cap.position.set(x,y,.49)
     pins.add(cap)
+    mount(pins,'Standoff',[bolt,cap],m=>m.position.set(x,y,0))
   }
   group.add(pins)
   // A change of geometry is a new equation sample, never a stretch of an image.
@@ -103,6 +105,7 @@ export function references(world:T.Scene,onFail:()=>void){
     const outer=new T.Mesh(new RoundedBoxGeometry(10.72,10.72,.32,4,.15),
       new T.MeshStandardMaterial({color:'#455675',roughness:.26,metalness:.68}))
     block.add(outer)
+    mount(block,'Frame',[outer])
     const trim=plate(10.38,10.38)
     trim.group.position.z=.23
     trim.set(.68)
