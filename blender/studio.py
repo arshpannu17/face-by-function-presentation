@@ -2,7 +2,7 @@
 
     blender -b -P blender/studio.py -- [--preview out.png]
 
-Exports public/models/studio.glb with three parts the film loads by name:
+Exports blender/out/studio.glb (node blender/embed.mjs then writes public/models/studio.json) with three parts the film loads by name:
   Base      instrument base under the glass plates (11.85 wide)
   Standoff  machined steel standoff that pins the plates (axis along +z)
   Frame     brushed aluminium mount for the reference photo (10.72 square)
@@ -186,7 +186,7 @@ if preview:
     bpy.ops.render.render(write_still=True)
     raise SystemExit
 
-out = os.path.join(ROOT, 'public', 'models', 'studio.glb')
+out = os.path.join(ROOT, 'blender', 'out', 'studio.glb')
 bpy.ops.object.select_all(action='DESELECT')
 for ob in scene.objects:
     if 'cutter' not in ob.name:

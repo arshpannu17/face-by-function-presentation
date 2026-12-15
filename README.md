@@ -88,7 +88,7 @@ The comparison uses the supplied photo and graph. The layer animation approximat
 - `src/manim/` renders equations with MathJax and animates them Manim-style: Write, TransformFromCopy and Circumscribe. KaTeX is the fallback until the engine loads.
 - `src/film/lens.ts` adds bloom, grain and vignette. It turns itself off before the resolution drops if the frame rate falls. Add `?full` to the URL to keep full quality on a fast machine.
 - `src/film/physics.ts` loads Rapier. The Riemann strips drop and settle between the lids, and the portrait plates on the last cue fall and rock to rest. Without Rapier, both use the original eased motion.
-- `public/models/studio.glb` holds the stand base, standoff bolts and plate frame. `blender/` rebuilds it with Blender 4: `python3 blender/textures.py`, then `blender -b -P blender/studio.py`. Add `-- --preview out.png` for a Cycles render. The face itself is always drawn from its equations.
+- `public/models/studio.json` holds the stand base, standoff bolts and plate frame. `blender/` rebuilds it with Blender 4: `python3 blender/textures.py`, then `blender -b -P blender/studio.py`, then `node blender/embed.mjs`. Add `-- --preview out.png` for a Cycles render. The face itself is always drawn from its equations.
 - Without WebGL, the film falls back to a flat projection.
 - `editor/math/` and `editor/controls.ts` preserve the original curve models and slider definitions from commit `d651457`.
 - `npm test` checks timings, curves, derivatives, limits and numerical area across all 51 eye sizes. `npm run build` checks types and builds `dist/`. Run `npm run preview` to inspect the build.

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-// Studio hardware modeled in Blender (blender/studio.py → public/models/studio.glb):
+// Studio hardware modeled in Blender (blender/studio.py → blender/out/studio.glb → public/models/studio.json):
 // the instrument base, the steel standoffs and the photo frame. The film starts
 // with simple stand-in shapes and swaps these in once the file has loaded, so a
 // slow or failed load never blocks the presentation.
@@ -22,7 +22,7 @@ export function studioReflections(renderer: T.WebGLRenderer) {
 }
 
 function load(): Promise<Parts | null> {
-  request ??= new GLTFLoader().loadAsync('./models/studio.glb').then(gltf => {
+  request ??= new GLTFLoader().loadAsync('./models/studio.json').then(gltf => {
     const parts = {} as Parts
     for (const name of ['Base', 'Standoff', 'Frame'] as Part[]) {
       const node = gltf.scene.getObjectByName(name)
