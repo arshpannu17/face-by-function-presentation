@@ -12,7 +12,7 @@
 }
 .graph.measure text {
   paint-order: stroke;
-  stroke: #020812;
+  stroke: #000;
   stroke-opacity: .9;
   stroke-width: 5;
   stroke-linejoin: round;
@@ -22,7 +22,7 @@
   fill: #a9bddb;
 }
 .graph.measure .pin {
-  stroke: #030810;
+  stroke: #000;
   stroke-width: 2.5;
 }
 .graph.measure .registration {

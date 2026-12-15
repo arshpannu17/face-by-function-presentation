@@ -10,8 +10,8 @@ export function Grid({size=14}:{size?:number}){
     <defs><radialGradient id={uid}><stop stopColor="#fff" offset="0.25"/><stop stopColor="#fff" offset="1" stopOpacity="0"/></radialGradient>
       <mask id={uid+'m'}><circle r={size} fill={`url(#${uid})`}/></mask></defs>
     <g mask={`url(#${uid}m)`}>
-      {ticks.map(i=><path key={i} d={`M${i},-${size}V${size} M-${size},${i}H${size}`} stroke={i===0?'#405770':'#1b2d40'} strokeWidth={i===0?.023:.013}/>)}
-      {ticks.map(i=><path key={i} d={`M${i},-.07v.14M-.07,${i}h.14`} stroke="#7389a3" strokeWidth=".025"/>)}
+      {ticks.map(i=><path key={i} d={`M${i},-${size}V${size} M-${size},${i}H${size}`} stroke={i===0?'#4b4e56':'#1f2024'} strokeWidth={i===0?.023:.013}/>)}
+      {ticks.map(i=><path key={i} d={`M${i},-.07v.14M-.07,${i}h.14`} stroke="#80838b" strokeWidth=".025"/>)}
     </g>
   </g>
 }

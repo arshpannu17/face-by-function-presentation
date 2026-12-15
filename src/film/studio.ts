@@ -71,7 +71,7 @@ function glass(){
         float lamp=smoothstep(.15,.16,u)*(1.-smoothstep(.16,.48,u));
         float glow=pow(max(0.,dot(r,normalize(vec3(-.8,.1,.7)))),12.);
         float light=.45*lamp+.55*glow;
-        vec3 c=mix(vec3(.016,.049,.14),vec3(.45,.68,1.),light);
+        vec3 c=mix(vec3(.011,.012,.014),vec3(.45,.68,1.),light);
         c=mix(c,vec3(.46,.69,1.),fres);
         gl_FragColor=vec4(c,strength*(.17+.13*light+.49*fres));
       }`
@@ -126,7 +126,7 @@ export function backdrop(scene:T.Scene){
         vec3 v=normalize(ray);
         float h=exp(-abs(v.y+.16)*6.);
         float c=exp(-pow(abs(v.x-.13)*2.8,2.));
-        gl_FragColor=vec4(vec3(.009,.03,.092)*(h*.6+c*.74)+vec3(.012,.034,.084)*h*c,1.);
+        gl_FragColor=vec4(vec3(.017,.018,.02)*(h*.6+c*.74)+vec3(.019,.02,.022)*h*c,1.);
       }`
   }))
   scene.add(sky)
@@ -144,8 +144,8 @@ export function backdrop(scene:T.Scene){
         vec2 d=abs(fract(uv-.5)-.5)/max(fwidth(uv),vec2(.0001));
         float grid=1.-min(min(d.x,d.y),1.);
         float grit=hash(floor(wp.xz*61.));
-        vec3 a=vec3(.012,.055,.16)*light+vec3(.0,.05,.18)*beam;
-        a+=light*(.63+.37*grit)*vec3(.04,.082,.165)*grid;
+        vec3 a=vec3(.048,.05,.054)*light+vec3(.043,.045,.049)*beam;
+        a+=light*(.63+.37*grit)*vec3(.076,.079,.086)*grid;
         a+=light*(grit-.5)*.025;
         gl_FragColor=vec4(a*lit,1.-smoothstep(8.,38.,length(p)));
       }`
@@ -158,7 +158,7 @@ export function backdrop(scene:T.Scene){
   const rim=new T.DirectionalLight('#588eff',2)
   rim.position.set(7,3,-4)
   const moving=new T.PointLight('#428aff',50,18,2)
-  scene.add(key,rim,moving,new T.HemisphereLight('#c1dcff','#394f77',.64))
+  scene.add(key,rim,moving,new T.HemisphereLight('#c1dcff','#2b2d32',.64))
   return {sky,moving,ground:floor.material.uniforms}
 }
 

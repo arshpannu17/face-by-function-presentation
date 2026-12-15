@@ -24,7 +24,7 @@ export function projection(canvas:HTMLCanvasElement){
     render(scene:T.Scene,camera:T.PerspectiveCamera){
       ctx.setTransform(canvas.width/1600,0,0,canvas.height/900,0,0)
       const sky=ctx.createRadialGradient(1070,476,0,1070,476,725)
-      sky.addColorStop(0,'#081a3a')
+      sky.addColorStop(0,'#141518')
       sky.addColorStop(1,'black')
       ctx.fillStyle=sky
       ctx.fillRect(0,0,1600,900)
