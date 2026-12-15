@@ -124,8 +124,7 @@ function Words({frame}:{frame:Frame}){
     case 'exit':return <div className="result finale">
       <div className="eyebrow">End of proof</div>
       <strong>Q.E.D.</strong>
-      <h2>Questions?</h2>
-      <p><em>Quod erat demonstrandum</em>, “which was to be shown.” Every curve on this face came from an equation, and calculus measured each one.</p>
+      <h2>Any questions?</h2>
       <div className="authors">{project.members.join('   &   ')}</div>
     </div>
   }
