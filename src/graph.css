@@ -55,3 +55,19 @@
   from {opacity:0;transform:translateY(9px)}
   to {opacity:1;transform:translateY(0)}
 }
+
+/* Manim moves for the graph, played each time the plot appears after a camera
+   flight: axes and curves trace on (Create), the area fades in, points grow
+   from their centers (GrowFromCenter) and labels fade in. Without the 3D film
+   (flat mode, print) there is no data-plot, so everything is simply shown. */
+@keyframes create { from { stroke-dashoffset: 1 } }
+@keyframes grow { from { transform: scale(0); opacity: 0 } }
+@keyframes appear { from { opacity: 0 } }
+[data-plot="on"] .graph.measure .axis { stroke-dasharray: 1; animation: create .8s cubic-bezier(.45,0,.25,1) backwards }
+[data-plot="on"] .graph.measure .create { stroke-dasharray: 1; animation: create 1.3s cubic-bezier(.45,0,.25,1) .12s backwards }
+[data-plot="on"] .graph.measure .fill { animation: appear .9s ease-out .75s backwards }
+[data-plot="on"] .graph.measure .pin {
+  transform-box: fill-box; transform-origin: center;
+  animation: grow .5s cubic-bezier(.3,1.55,.5,1) 1.1s backwards;
+}
+[data-plot="on"] .graph.measure text:not(.callout) { animation: appear .55s ease-out 1s backwards }

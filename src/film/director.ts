@@ -86,6 +86,9 @@ export function direct(canvas:HTMLCanvasElement, stage:HTMLElement, fallback:()=
     probe(s)
     stage.style.setProperty('--words',String(s.copy))
     stage.style.setProperty('--plot',String(s.graph))
+    // Graph moves (src/graph.css) start when the plot has fully appeared.
+    const plot=s.graph>.98?'on':'off'
+    if(stage.dataset.plot!==plot)stage.dataset.plot=plot
     const lettering=last?.scene==='title'||last?.scene==='motivation'||last?.scene==='website'
     canvas.style.opacity=String(lettering?0:1-s.graph)
     canvas.style.visibility=lettering||s.graph===1?'hidden':'visible'

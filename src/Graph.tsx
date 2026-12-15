@@ -113,7 +113,7 @@ export function Graph({scene, step, print=false}:GraphProps) {
 
     {/* Each range is explicitly offset from y=0. These are measurement marks,
         not axes through an artificial origin. */}
-    <path d="M6 280H794 M6 474H794" stroke={url('axis')} strokeWidth="1.55"/>
+    <path className="axis" pathLength={1} d="M6 280H794 M6 474H794" stroke={url('axis')} strokeWidth="1.55"/>
     <path d={'M400 93V474 M'+left+' '+Y(top(a))+'V474 M'+right+' '+Y(top(b))+'V474'}
       className="registration" fill="none"/>
     <path d={Array.from({length:51},(_,i)=>{
@@ -128,7 +128,7 @@ export function Graph({scene, step, print=false}:GraphProps) {
     </g>)}
 
     {(area||scale||gap)&&<g clipPath={url('scan')}>
-      <path d={eye} fill={url('fill')}/>
+      <path className="fill" d={eye} fill={url('fill')}/>
       {((area && step!==2)||scale) && <path className="ordinate" fill="none" stroke={azure}
         d={Array.from({length:31},(_,i)=>{
           const x = a+2*w*(i+1)/32
@@ -142,12 +142,12 @@ export function Graph({scene, step, print=false}:GraphProps) {
     {aim && width>3 && <path d={path(base.mouth,-1.5,1.5)} className="original"/>}
     <g fill="none" strokeLinecap="round">
       {!mouth && <g opacity={lowerOpacity} stroke={ice}>
-        <path d={path(lower)} strokeWidth="11" opacity=".08"/>
-        <path d={path(lower)} strokeWidth="4.4"/>
+        <path className="create" pathLength={1} d={path(lower)} strokeWidth="11" opacity=".08"/>
+        <path className="create" pathLength={1} d={path(lower)} strokeWidth="4.4"/>
       </g>}
-      <path d={path(top)} stroke={azure} strokeWidth="14" opacity=".085"/>
-      <path d={path(top)} stroke="#0066d9" strokeWidth="6"/>
-      <path d={path(top)} stroke="#b7dbff" strokeWidth="1.35" opacity=".8"/>
+      <path className="create" pathLength={1} d={path(top)} stroke={azure} strokeWidth="14" opacity=".085"/>
+      <path className="create" pathLength={1} d={path(top)} stroke="#0066d9" strokeWidth="6"/>
+      <path className="create" pathLength={1} d={path(top)} stroke="#b7dbff" strokeWidth="1.35" opacity=".8"/>
     </g>
     {[a,cx,b].map((x,i)=><circle key={i} cx={X(x)} cy={Y(top(x))} r="6.4" fill={azure} className="pin"/>)}
     <text x="400" y={baseline+(mouth?50:-34)} fill={azure}>{coords(cx,top(cx))}</text>
